@@ -1,0 +1,52 @@
+name: Build and Release Debian Package
+
+on:
+  push:
+    branches:
+      - master
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    steps:
+      - name: Checkout code
+        uses: actions/checkout:v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Make build script executable
+        run: chmod +x build.sh
+
+      - name: Build Debian Package and Increment Version
+        run: |
+          ./build.sh --patch
+
+      - name: Commit and Push Version Bump
+        run: |
+          NEW_VERSION=$(cat VERSION)
+          git add VERSION src/main_tray.py src/main.py
+          git commit -m "chore(release): bump version to $NEW_VERSION [skip ci]"
+          git tag "v$NEW_VERSION"
+          
+          # Push changes back to the branch
+          git push origin HEAD:${{ github.ref_name }}
+          git push origin "v$NEW_VERSION"
+
+      - name: Create GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          NEW_VERSION=$(cat VERSION)
+          gh release create "v$NEW_VERSION" dist/openvpn-connect_${NEW_VERSION}_all.deb \
+            --title "Release v$NEW_VERSION" \
+            --notes "Automated release of Debian package openvpn-connect v$NEW_VERSION"
