@@ -437,7 +437,7 @@ class OpenVpnVPNTray:
     def on_about(self, widget):
         """Show about dialog"""
         about_text = """OpenVpn Connect
-Version 1.0.1
+Version 1.0.2
 
 A system tray application for connecting to
 OpenVPN servers.
