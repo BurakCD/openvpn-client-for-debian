@@ -1,6 +1,7 @@
 # OpenVpn Connect
 
 A user-friendly GUI application for connecting to OpenVPN servers. This application allows you to import OpenVPN configuration files (.ovpn), enter your credentials, and establish VPN connections with an intuitive system tray interface.
+
 **Thic project is not an official Openvpn project**
 
 ## Features
